@@ -15,6 +15,7 @@ use egui::ThemePreference;
 use egui_winit::clipboard::Clipboard;
 use enostr::RelayPool;
 use nostrdb::{Config, Ndb, Transaction};
+use notedeck_server;
 use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -229,6 +230,18 @@ impl Notedeck {
 
         let mut unknown_ids = UnknownIds::default();
         let mut ndb = Ndb::new(&dbpath_str, &config).expect("ndb");
+
+        // Start the HTTP server in the background
+        #[cfg(not(target_os = "android"))]
+        {
+            let ndb_clone = ndb.clone();
+            tokio::spawn(async move {
+                if let Err(e) = notedeck_server::start_server(ndb_clone, 3000).await {
+                    tracing::error!("Failed to start HTTP server: {}", e);
+                }
+            });
+        }
+
         let txn = Transaction::new(&ndb).expect("txn");
 
         let mut accounts = Accounts::new(
