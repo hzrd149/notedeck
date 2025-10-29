@@ -236,8 +236,8 @@ impl Notedeck {
         {
             let ndb_clone = ndb.clone();
             tokio::spawn(async move {
-                if let Err(e) = notedeck_server::start_server(ndb_clone, 3000).await {
-                    tracing::error!("Failed to start HTTP server: {}", e);
+                if let Err(e) = notedeck_server::start_server(ndb_clone, 3434).await {
+                    tracing::error!("Failed to start WebSocket RPC server: {}", e);
                 }
             });
         }

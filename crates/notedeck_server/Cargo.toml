@@ -2,7 +2,7 @@
 name = "notedeck_server"
 version = { workspace = true }
 edition = "2021"
-description = "HTTP server for notedeck with JSON-RPC endpoints"
+description = "WebSocket RPC server for notedeck with JSON-RPC endpoints"
 
 # This is a library crate only - no binary
 
@@ -18,8 +18,8 @@ thiserror = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 
-# HTTP server dependencies
-axum = { version = "0.7", features = ["macros"] }
+# WebSocket server dependencies
+axum = { version = "0.7", features = ["macros", "ws"] }
 tower = "0.4"
 tower-http = { version = "0.5", features = ["cors", "trace"] }
 hyper = { version = "1.0", features = ["full"] }
@@ -31,5 +31,5 @@ hex = { workspace = true }
 bech32 = { workspace = true }
 chrono = { workspace = true }
 uuid = { workspace = true }
-futures = "0.3"
+futures-util = "0.3"
 async-trait = "0.1"

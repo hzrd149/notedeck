@@ -59,35 +59,15 @@ pub struct ProfilePointer {
     pub lud16: Option<String>,
 }
 
-/// Features that the database backend supports
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub enum Features {
-    Search,
-    ReplaceableEvents,
-    Count,
-    Subscribe,
-}
 
-/// Stream handlers for subscriptions
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct StreamHandlers {
-    pub on_event: Option<String>, // callback function name
-    pub on_eose: Option<String>,  // callback function name
-}
 
-/// Subscription handle
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct Subscription {
-    pub id: String,
-    pub filters: Vec<serde_json::Value>,
-}
 
 /// JSON-RPC request structure
 #[derive(Serialize, Deserialize, Debug)]
 pub struct JsonRpcRequest {
     pub jsonrpc: String,
     pub method: String,
-    pub params: serde_json::Value,
+    pub params: Option<serde_json::Value>,
     pub id: Option<serde_json::Value>,
 }
 
@@ -95,7 +75,9 @@ pub struct JsonRpcRequest {
 #[derive(Serialize, Deserialize, Debug)]
 pub struct JsonRpcResponse {
     pub jsonrpc: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub result: Option<serde_json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<JsonRpcError>,
     pub id: Option<serde_json::Value>,
 }
@@ -134,6 +116,12 @@ pub struct CountParams {
     pub filters: Vec<serde_json::Value>,
 }
 
+/// Parameters for the filters method
+#[derive(Serialize, Deserialize, Debug)]
+pub struct FiltersParams {
+    pub filters: Vec<serde_json::Value>,
+}
+
 /// Parameters for the lookup method
 #[derive(Serialize, Deserialize, Debug)]
 pub struct LookupParams {
@@ -141,9 +129,4 @@ pub struct LookupParams {
     pub limit: Option<u64>,
 }
 
-/// Parameters for the subscribe/filters method
-#[derive(Serialize, Deserialize, Debug)]
-pub struct SubscribeParams {
-    pub filters: Vec<serde_json::Value>,
-    pub handlers: StreamHandlers,
-}
+

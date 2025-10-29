@@ -4,13 +4,13 @@ use tracing::error;
 
 use crate::models::{
     AppState,
-    AddParams, EventParams, ReplaceableParams, CountParams, LookupParams, SubscribeParams,
+    AddParams, EventParams, ReplaceableParams, CountParams, LookupParams, FiltersParams,
 };
 mod handlers;
 
 use handlers::{
     handle_add, handle_event, handle_replaceable, handle_count,
-    handle_supports, handle_filters, handle_subscribe, handle_lookup,
+    handle_supports, handle_filters, handle_lookup,
 };
 
 pub async fn handle_method(
@@ -44,13 +44,8 @@ pub async fn handle_method(
             Ok(serde_json::to_value(result)?)
         }
         "filters" => {
-            let params: SubscribeParams = serde_json::from_value(params.clone())?;
+            let params: FiltersParams = serde_json::from_value(params.clone())?;
             let result = handle_filters(state, params).await?;
-            Ok(serde_json::to_value(result)?)
-        }
-        "subscribe" => {
-            let params: SubscribeParams = serde_json::from_value(params.clone())?;
-            let result = handle_subscribe(state, params).await?;
             Ok(serde_json::to_value(result)?)
         }
         "lookup" => {

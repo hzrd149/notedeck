@@ -3,8 +3,8 @@ use nostrdb::{Transaction, Filter};
 use tracing::error;
 
 use crate::models::{
-    AppState, NostrEvent, ProfilePointer, Features, Subscription,
-    AddParams, EventParams, ReplaceableParams, CountParams, LookupParams, SubscribeParams,
+    AppState, NostrEvent, ProfilePointer,
+    AddParams, EventParams, ReplaceableParams, CountParams, LookupParams, FiltersParams,
 };
 
 /// Add an event to the database
@@ -110,41 +110,29 @@ pub async fn handle_count(
     Ok(results.len() as u64)
 }
 
-/// Get supported features
-pub async fn handle_supports() -> Result<Vec<Features>, Box<dyn std::error::Error>> {
+/// Get events matching filters
+pub async fn handle_filters(
+    state: &Arc<AppState>,
+    params: FiltersParams,
+) -> Result<Vec<NostrEvent>, Box<dyn std::error::Error>> {
+    let txn = Transaction::new(&state.ndb)?;
+
+    let filters: Vec<Filter> = params.filters.iter().map(|f| Filter::from_json(&f.to_string()).unwrap()).collect();
+    let results = state.ndb.query(&txn, &filters, 1000)?; // Use a reasonable limit
+
+    let events = results.into_iter().map(|r| NostrEvent::from(&r.note)).collect();
+    Ok(events)
+}
+
+/// Get supported methods
+pub async fn handle_supports() -> Result<Vec<String>, Box<dyn std::error::Error>> {
     Ok(vec![
-        Features::Search,
-        Features::ReplaceableEvents,
-        Features::Count,
-        Features::Subscribe,
+        "lookup".to_string(),
+        "search".to_string(),
     ])
 }
 
-/// Get events by filters (alias for subscribe)
-pub async fn handle_filters(
-    state: &Arc<AppState>,
-    params: SubscribeParams,
-) -> Result<Subscription, Box<dyn std::error::Error>> {
-    handle_subscribe(state, params).await
-}
 
-/// Subscribe to events in the database based on filters
-pub async fn handle_subscribe(
-    _state: &Arc<AppState>,
-    params: SubscribeParams,
-) -> Result<Subscription, Box<dyn std::error::Error>> {
-    // Generate a unique subscription ID
-    let sub_id = uuid::Uuid::new_v4().to_string();
-
-    // For now, we'll return the subscription info
-    // In a real implementation, you might want to store active subscriptions
-    // and handle streaming events asynchronously
-
-    Ok(Subscription {
-        id: sub_id,
-        filters: params.filters,
-    })
-}
 
 /// Lookup user profiles by search query
 pub async fn handle_lookup(
